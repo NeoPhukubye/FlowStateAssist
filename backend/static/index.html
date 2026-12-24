@@ -90,7 +90,7 @@
             });
             if (!res.ok) { const e = await res.json(); return showError(e.detail || 'Error'); }
             const dag = await res.json();
-            sessionId = 'sess-' + Date.now();
+            sessionId = dag.session_id;
             await loadNext();
             document.getElementById('sessionArea').classList.remove('hidden');
             showError('');
@@ -99,16 +99,16 @@
         async function loadNext() {
             const res = await fetch('/api/v1/session/' + sessionId + '/next');
             const data = await res.json();
-            currentStepId = data.current_step_id?.id || null;
+            currentStepId = data.current_step?.id || null;
             const area = document.getElementById('stepArea');
             if (!currentStepId) {
                 area.classList.add('hidden');
                 return;
             }
             area.classList.remove('hidden');
-            document.getElementById('stepTitle').textContent = data.current_step_id.title;
+            document.getElementById('stepTitle').textContent = data.current_step.title;
             document.getElementById('stepMeta').textContent =
-                `${data.current_step_id.estimated_minutes} min · ${data.current_step_id.cognitive_load} cognitive load`;
+                `${data.current_step.estimated_minutes} min · ${data.current_step.cognitive_load} cognitive load`;
             const cmdRes = await fetch('/api/v1/session/' + sessionId + '/step/' + currentStepId + '/commands');
             const cmdData = await cmdRes.json();
             const cmds = cmdData.commands.map(c => `<div><code>${escapeHtml(c.command)}</code> — ${escapeHtml(c.explanation)}</div>`).join('');
