@@ -29,3 +29,8 @@ class TaskDAG(BaseModel):
     goal: str
     nodes: dict[str, MicroAction]
     entry_nodes: List[str]
+
+class DecomposeResponse(TaskDAG):
+    """The new DAG plus the session that tracks progress through it."""
+
+    session_id: str
