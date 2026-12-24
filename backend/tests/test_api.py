@@ -7,6 +7,11 @@ from app.models.session import PacingMode
 client = TestClient(app)
 
 
+def dag_nodes(session_id):
+    from app.state import session_dags
+    return session_dags[session_id].nodes
+
+
 def test_decompose_endpoint():
     resp = client.post("/api/v1/decompose", data={"description": "Review PR #42", "pacing_mode": "in_focus"})
     assert resp.status_code == 200
@@ -27,10 +32,15 @@ def test_decompose_overwhelmed():
 
 def test_session_flow():
     resp = client.post("/api/v1/decompose", data={"description": "Review PR #42", "pacing_mode": "in_focus"})
-    dag = resp.json()
-    session_id = "sess-" + str(int(__import__('time').time()))
+    session_id = resp.json()["session_id"]
 
     resp = client.get(f"/api/v1/session/{session_id}/next")
+    assert resp.status_code == 200
+    assert resp.json()["current_step"]["id"] in dag_nodes(session_id)
+
+
+def test_unknown_session_returns_404():
+    resp = client.get("/api/v1/session/unknown/next")
     assert resp.status_code == 404
 
 
