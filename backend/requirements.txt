@@ -6,3 +6,4 @@ httpx
 jsonschema
 pytest
 pytest-asyncio
+python-multipart
